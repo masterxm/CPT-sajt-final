@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { ChefHat, Timer, Newspaper, Bike } from 'lucide-react'
+import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock } from 'lucide-react'
 
 export const APPS = [
   {
@@ -45,5 +45,27 @@ export const APPS = [
     gradient:    'linear-gradient(135deg, #8c6710, #d3a52a)',
     badge:       'New',
     component:   lazy(() => import('./cpt-motori')),
+  },
+  {
+    slug:        'cpt-kalorije',
+    name:        'CPT Kalorije',
+    tagline:     'AI calorie and protein counter',
+    description: 'Write what you ate today and get calories and protein for every meal. Meals are remembered so you can add them again with one click.',
+    icon:        Flame,
+    color:       '#b0602a',
+    gradient:    'linear-gradient(135deg, #9b4a20, #d08a3a)',
+    badge:       'New',
+    component:   lazy(() => import('./cpt-kalorije')),
+  },
+  {
+    slug:        'daily-schedule',
+    name:        'Daily Schedule',
+    tagline:     'Plan your day in 2-hour blocks',
+    description: 'Color and label 2-hour blocks from 9:00 to 00:00.',
+    icon:        CalendarClock,
+    color:       '#4e8ebf',
+    gradient:    'linear-gradient(135deg, #3d1670, #4e8ebf)',
+    badge:       'New',
+    component:   lazy(() => import('./daily-schedule')),
   },
 ]

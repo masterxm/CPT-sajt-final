@@ -204,6 +204,7 @@ export default function NewsFilterPage() {
   const toggleHeart = async (article) => {
     const newVal = !article.hearted
     setArticles(prev => prev.map(a => a.id === article.id ? { ...a, hearted: newVal } : a))
+    if (!supabase) return
     await supabase.rpc('toggle_heart', { article_link: article.link, heart_val: newVal })
   }
 
@@ -214,6 +215,7 @@ export default function NewsFilterPage() {
     setLoadError(false)
 
     async function load() {
+      if (!supabase) throw new Error('Supabase is not configured')
       const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
 
       const query = () => supabase
