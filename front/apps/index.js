@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock } from 'lucide-react'
+import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock, Building2 } from 'lucide-react'
 
 export const APPS = [
   {
@@ -45,6 +45,17 @@ export const APPS = [
     gradient:    'linear-gradient(135deg, #8c6710, #d3a52a)',
     badge:       'New',
     component:   lazy(() => import('./cpt-motori')),
+  },
+  {
+    slug:        'cpt-stanovi',
+    name:        'CPT Stanovi',
+    tagline:     'Apartments for rent, checked every 10 minutes',
+    description: 'Collects rental listings from 4zida, KupujemProdajem, City Expert, oglasi.rs, Halo oglasi and nekretnine.rs, keeps only the chosen parts of Belgrade and sends new ones to Telegram.',
+    icon:        Building2,
+    color:       '#4a6a8a',
+    gradient:    'linear-gradient(135deg, #34506e, #5f87ab)',
+    badge:       'New',
+    component:   lazy(() => import('./cpt-stanovi')),
   },
   {
     slug:        'cpt-kalorije',

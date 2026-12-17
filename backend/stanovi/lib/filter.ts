@@ -1,0 +1,27 @@
+import type { Listing } from "./types.js";
+import { criteria } from "./config.js";
+import { isAllowedLocation } from "./locations.js";
+
+/** Vraća razlog odbijanja, ili null ako oglas odgovara kriterijumima. */
+export function rejectReason(l: Listing, c = criteria): string | null {
+  if (!isAllowedLocation(l.location)) return "lokacija";
+  if (c.maxPrice != null && l.price != null && l.price > c.maxPrice) return "cena";
+  if (c.minPrice != null && l.price != null && l.price < c.minPrice) return "cena";
+  if (c.minM2 != null && l.m2 != null && l.m2 < c.minM2) return "kvadratura";
+  if (c.maxM2 != null && l.m2 != null && l.m2 > c.maxM2) return "kvadratura";
+  if (c.minRooms != null && l.rooms != null && l.rooms < c.minRooms) return "sobe";
+  if (c.maxRooms != null && l.rooms != null && l.rooms > c.maxRooms) return "sobe";
+  if (c.furnished != null && l.furnished != null && l.furnished !== c.furnished) return "nameštenost";
+  if (c.excludeGroundFloor && l.groundFloor) return "prizemlje";
+  if (c.excludeAtticFloor && l.atticFloor) return "potkrovlje";
+  if (c.ownerOnly && l.advertiser === "agencija") return "agencija";
+  if (c.petsAllowed && l.petsAllowed === false) return "ljubimci";
+  if (c.excludeKeywords.length) {
+    const text = `${l.title} ${l.extra ?? ""}`.toLowerCase();
+    const hit = c.excludeKeywords.find((k) => text.includes(k.toLowerCase()));
+    if (hit) return `reč "${hit}"`;
+  }
+  return null;
+}
+
+export const matches = (l: Listing) => rejectReason(l) === null;

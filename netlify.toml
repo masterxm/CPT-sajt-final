@@ -5,6 +5,10 @@
 [functions]
   directory = "backend"
 
+# CPT Stanovi: mail libraries are shipped as regular node_modules instead of being bundled
+[functions."stanovi-check"]
+  external_node_modules = ["imapflow", "mailparser"]
+
 [dev]
   command = "npm run dev"
   targetPort = 5173
