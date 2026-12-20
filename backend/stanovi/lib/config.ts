@@ -103,3 +103,10 @@ export const EMAIL_LISTING_DAYS = 14;
 
 /** Oglasi koji nisu viđeni ovoliko dana brišu se iz baze (posle toga bi se javili kao novi). */
 export const FORGET_AFTER_DAYS = 60;
+
+/**
+ * Izvori koji se trenutno NE proveravaju (ime izvora: "4zida", "kp", "cityexpert", "oglasi", "email").
+ * Da se izvor ponovo uključi, samo ga obriši sa spiska.
+ * "kp" isključen 2026-12-20: KupujemProdajem blokira Netlify servere (403), a prati se na drugi način.
+ */
+export const DISABLED_SOURCES: string[] = ["kp"];

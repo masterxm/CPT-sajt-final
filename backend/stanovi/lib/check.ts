@@ -1,7 +1,7 @@
 import type { CheckResult, Listing, Notifier, SeenEntry, Source, State, Store } from "./types.js";
 import { matches } from "./filter.js";
 import { formatDuplicate, formatListing } from "./telegram.js";
-import { EMAIL_LISTING_DAYS, ERROR_ALERT_COOLDOWN_HOURS, FORGET_AFTER_DAYS, MAX_MESSAGES_PER_RUN } from "./config.js";
+import { DISABLED_SOURCES, EMAIL_LISTING_DAYS, ERROR_ALERT_COOLDOWN_HOURS, FORGET_AFTER_DAYS, MAX_MESSAGES_PER_RUN } from "./config.js";
 import { areaStems, findDuplicate } from "./dedup.js";
 import { fourzida } from "./sources/fourzida.js";
 import { kupujemprodajem } from "./sources/kupujemprodajem.js";
@@ -12,13 +12,16 @@ import { haloEmail, nekretnineEmail } from "./sources/emailParsers.js";
 
 export type { CheckResult };
 
-export const sources: Source[] = [
+const allSources: Source[] = [
   fourzida,
   kupujemprodajem,
   cityexpert,
   oglasi,
   emailSource([haloEmail, nekretnineEmail]), // Halo oglasi i nekretnine.rs preko mejl obaveštenja
 ];
+
+/** Izvori koji se proveravaju (bez onih iz DISABLED_SOURCES u config.ts). */
+export const sources = allSources.filter((s) => !DISABLED_SOURCES.includes(s.name));
 
 const DAY_MS = 86400_000;
 const key = (l: Listing) => `${l.source}:${l.id}`;
