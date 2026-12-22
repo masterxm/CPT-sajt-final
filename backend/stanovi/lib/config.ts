@@ -28,7 +28,24 @@ export const criteria = {
  */
 export const areas = {
   /** Uvek isključeno, čak i ako je deo dozvoljene opštine */
-  exclude: ["Ledine", "Ribar", "Surčin"], // "Ribar" = Dr Ivana Ribara
+  exclude: [
+    "Ledin", // Ledine, na Ledinama
+    "Ribar", // Dr Ivana Ribara
+    "Surčin",
+    // rubni delovi Zemuna (skraćeno da se poklope i padeži: "u Batajnici", "na Altini")
+    "Batajnic",
+    "Altin",
+    "Galenik",
+    "Meandr",
+    "Zemun polj",
+    "Zemun-polj",
+    "Busij",
+    "Zelena aveni",
+    "Zelenoj aveni",
+    "Šangaj",
+    "Ugrinovač",
+    "Novo naselj",
+  ],
   anywhere: ["Novi Beograd", "Banovo brdo"],
   zemunAllowed: [
     "centar",
@@ -91,6 +108,12 @@ export const fourzidaPlaces = {
     534: "Dr Ivan Ribar",
   } as Record<number, string>,
 };
+
+/**
+ * Izvori oglasa iz mejla (Halo oglasi, nekretnine.rs). Mejl često ne kaže tačnu lokaciju (a strane oglasa
+ * su iza zaštite od botova), pa se takav oglas šalje, osim ako naslov pominje mesto iz areas.exclude.
+ */
+export const EMAIL_SOURCES = ["halooglasi", "nekretnine"];
 
 /** Najviše poruka po jednom pokretanju (ostatak ide u sledećem krugu). */
 export const MAX_MESSAGES_PER_RUN = 8;

@@ -13,6 +13,12 @@ export function isAllowedLocation(text: string): boolean {
   return false;
 }
 
+/** Da li tekst pominje neko isključeno mesto (areas.exclude). */
+export function isExcludedLocation(text: string): boolean {
+  const n = normalize(text);
+  return areas.exclude.some((a) => n.includes(normalize(a)));
+}
+
 /** Deo grada za filter na sajtu: "Bežanija" | "Novi Beograd" | "Banovo brdo" | "Zemun" | null. */
 export function districtOf(text: string): string | null {
   const n = normalize(text);

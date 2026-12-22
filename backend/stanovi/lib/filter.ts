@@ -1,10 +1,23 @@
 import type { Listing } from "./types.js";
-import { criteria } from "./config.js";
-import { isAllowedLocation } from "./locations.js";
+import { criteria, EMAIL_SOURCES } from "./config.js";
+import { isAllowedLocation, isExcludedLocation } from "./locations.js";
+
+/** Oglas iz mejla iz čijeg naslova se ne vidi da je u traženom naselju (šalje se uz upozorenje). */
+export const locationUnverified = (l: Listing) => EMAIL_SOURCES.includes(l.source) && !isAllowedLocation(l.location);
+
+/**
+ * Sajtovi: samo tražena naselja.
+ * Oglasi iz mejla: šalju se, osim ako naslov/lokacija pominje isključeno mesto (Batajnica, Altina...).
+ */
+function locationOk(l: Listing): boolean {
+  if (isAllowedLocation(l.location)) return true;
+  if (!EMAIL_SOURCES.includes(l.source)) return false;
+  return !isExcludedLocation(`${l.title} ${l.location}`);
+}
 
 /** Vraća razlog odbijanja, ili null ako oglas odgovara kriterijumima. */
 export function rejectReason(l: Listing, c = criteria): string | null {
-  if (!isAllowedLocation(l.location)) return "lokacija";
+  if (!locationOk(l)) return "lokacija";
   if (c.maxPrice != null && l.price != null && l.price > c.maxPrice) return "cena";
   if (c.minPrice != null && l.price != null && l.price < c.minPrice) return "cena";
   if (c.minM2 != null && l.m2 != null && l.m2 < c.minM2) return "kvadratura";

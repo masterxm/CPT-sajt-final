@@ -60,6 +60,19 @@ export const haloEmail: EmailParser = {
       byId.set(id, l);
     }
     for (const l of byId.values()) l.location = withCity(l.title); // npr. "Zemun - Gornji grad #70107"
+    // Mejl prikazuje najviše 5 oglasa; svi ID-jevi su u linku "Pogledajte svih N rezultata" (search_ids=...).
+    // Za ostale se zna samo ID: strana oglasa je iza Cloudflare zaštite, pa ih šaljemo samo sa linkom.
+    for (const { href } of links(html)) {
+      const ids = href.match(/[?&]search_ids=([\d,]+)/)?.[1];
+      if (!ids) continue;
+      for (const id of ids.split(",")) {
+        if (!/^\d{10,}$/.test(id) || byId.has(id)) continue;
+        const l = base("halooglasi", id, `https://www.halooglasi.com/nekretnine/izdavanje-stanova/oglas/${id}`);
+        l.title = "Halo oglas (nije prikazan u mejlu)";
+        l.location = "nepoznata";
+        byId.set(id, l);
+      }
+    }
     return [...byId.values()];
   },
 };

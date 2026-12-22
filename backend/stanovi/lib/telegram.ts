@@ -1,4 +1,5 @@
 import type { Listing, Notifier, SeenEntry } from "./types.js";
+import { locationUnverified } from "./filter.js";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -53,6 +54,7 @@ export function formatListing(l: Listing, kind: "new" | "drop", oldPrice?: numbe
     head,
     `<b>${esc(l.title)}</b>`,
     `📍 ${esc(l.location)}`,
+    locationUnverified(l) ? "⚠️ Lokacija nije proverena (iz mejla se ne vidi), proveri u oglasu" : null,
     facts,
     details ? esc(details) : null,
     `<a href="${esc(l.url)}">Otvori oglas</a>`,
