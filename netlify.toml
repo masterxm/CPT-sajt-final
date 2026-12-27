@@ -9,6 +9,9 @@
 [functions."stanovi-check"]
   external_node_modules = ["imapflow", "mailparser"]
 
+[functions."stanovi-plus-check"]
+  external_node_modules = ["imapflow", "mailparser"]
+
 [dev]
   command = "npm run dev"
   targetPort = 5173

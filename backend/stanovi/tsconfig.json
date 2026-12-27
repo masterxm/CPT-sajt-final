@@ -8,5 +8,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["lib", "scripts", "index.mts", "../stanovi-check.mts"]
+  "include": ["lib", "scripts", "index.mts", "../stanovi-check.mts", "../stanovi-plus-check.mts", "../stanovi-plus.mts"]
 }

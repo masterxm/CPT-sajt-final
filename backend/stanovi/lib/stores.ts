@@ -17,9 +17,12 @@ export const defaultStore = (): Store => (useSupabase() ? new SupabaseStore() : 
 /** Stanje u Netlify Blobs: ceo State kao jedan JSON (store "stanovi", ključ "state"). */
 export class BlobsStore implements Store {
   private blobs;
-  /** Bez argumenata radi unutar Netlify funkcije; van nje treba siteID + token (Netlify personal access token). */
-  constructor(remote?: { siteID: string; token: string }) {
-    this.blobs = getStore({ name: "stanovi", consistency: "strong", ...remote });
+  /**
+   * Bez argumenata radi unutar Netlify funkcije; van nje treba siteID + token (Netlify personal access token).
+   * name = ime Blobs store-a ("stanovi-plus" za CPT Stanovi+).
+   */
+  constructor(remote?: { siteID: string; token: string }, name = "stanovi") {
+    this.blobs = getStore({ name, consistency: "strong", ...remote });
   }
   async load(): Promise<State> {
     const data = await this.blobs.get("state", { type: "json" });

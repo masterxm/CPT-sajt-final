@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock, Building2 } from 'lucide-react'
+import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock, Building2, MapPinned } from 'lucide-react'
 
 export const APPS = [
   {
@@ -56,6 +56,17 @@ export const APPS = [
     gradient:    'linear-gradient(135deg, #34506e, #5f87ab)',
     badge:       'New',
     component:   lazy(() => import('./cpt-stanovi')),
+  },
+  {
+    slug:        'cpt-stanovi-plus',
+    name:        'CPT Stanovi+',
+    tagline:     'Apartments up to €700 on a price map',
+    description: 'The same rental listings tracker, extended to €700 per month, with every apartment shown as a price pin on a map. Click a price to see the apartment.',
+    icon:        MapPinned,
+    color:       '#3a6a7a',
+    gradient:    'linear-gradient(135deg, #2a5060, #4f8fa0)',
+    badge:       'New',
+    component:   lazy(() => import('./cpt-stanovi-plus')),
   },
   {
     slug:        'cpt-kalorije',

@@ -15,7 +15,7 @@ const SOURCES = {
   halooglasi: 'Halo oglasi',
   nekretnine: 'nekretnine.rs',
 }
-const DISTRICTS = ['Novi Beograd', 'Bežanija', 'Banovo brdo', 'Zemun']
+const DISTRICTS = ['Novi Beograd', 'Bežanija', 'Banovo brdo', 'Zemun', 'Kanarevo brdo', 'Trošarina']
 const ROOMS = {
   gars:  { label: 'Garsonjera', test: r => r < 1 },
   one:   { label: '1',          test: r => r >= 1 && r < 1.5 },
@@ -35,8 +35,8 @@ const EMPTY = { minPrice: '', maxPrice: '', minM2: '', rooms: [], districts: [],
 const num = (value, fallback) => (value == null ? fallback : Number(value))
 const perM2 = item => (item.price && item.m2 ? item.price / item.m2 : Infinity)
 
-function loadFilters() {
-  try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(FILTERS_KEY)) } } catch { return EMPTY }
+function loadFilters(key) {
+  try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(key)) } } catch { return EMPTY }
 }
 
 function ago(iso, now) {
@@ -101,7 +101,7 @@ function FilterRow({ title, children }) {
   )
 }
 
-function ApartmentCard({ item, now, baseline }) {
+export function ApartmentCard({ item, now, baseline }) {
   const [imageFailed, setImageFailed] = useState(false)
   // oglasi upisani pri prvom pokretanju nisu "novi", iako su viđeni danas
   const isNew = now - item.seen < DAY && item.seen - baseline > HOUR
@@ -142,13 +142,17 @@ function ApartmentCard({ item, now, baseline }) {
   )
 }
 
-export default function CptStanovi() {
+/**
+ * Cela strana (filteri + spisak). CPT Stanovi+ je koristi sa svojim API-jem i mapom:
+ * renderMap({ items, now, baseline }) se prikazuje iznad spiska, sa istim filtriranim stanovima.
+ */
+export function StanoviPage({ api = API, filtersKey = FILTERS_KEY, title = 'Stanovi za izdavanje', areas = 'Novi Beograd i Bežanija, Banovo brdo i centar Zemuna', renderMap }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [filters, setFilters] = useState(loadFilters)
+  const [filters, setFilters] = useState(() => loadFilters(filtersKey))
 
   useEffect(() => {
-    fetch(API)
+    fetch(api)
       .then(async response => {
         const body = await response.json().catch(() => null)
         if (!body) throw new Error('Servis za stanove ne odgovara. Lokalno pokreni sajt sa "netlify dev" (port 8888) da bi backend funkcija radila.')
@@ -156,15 +160,16 @@ export default function CptStanovi() {
         setData({ ...body, now: Date.now() }) // jedno "sada" za ceo prikaz (oznake NOVO, "pre X min")
       })
       .catch(err => setError(err.message))
-  }, [])
+  }, [api])
 
-  useEffect(() => { localStorage.setItem(FILTERS_KEY, JSON.stringify(filters)) }, [filters])
+  useEffect(() => { localStorage.setItem(filtersKey, JSON.stringify(filters)) }, [filters, filtersKey])
 
   const set = (name, value) => setFilters(current => ({ ...current, [name]: value }))
   const toggle = (name, value) => setFilters(current => ({ ...current, [name]: current[name].includes(value) ? current[name].filter(v => v !== value) : [...current[name], value] }))
 
   const groups = useMemo(() => groupListings(data?.apartments || []), [data])
   const baseline = useMemo(() => Math.min(...groups.map(group => group.seen)), [groups])
+  const presentDistricts = useMemo(() => DISTRICTS.filter(district => groups.some(group => group.district === district)), [groups])
   const presentSources = useMemo(() => Object.keys(SOURCES).filter(source => groups.some(group => group.sources.includes(source))), [groups])
 
   const visible = useMemo(() => {
@@ -190,9 +195,9 @@ export default function CptStanovi() {
     <div style={{ minHeight: '100vh', paddingTop: 80, background: 'linear-gradient(135deg, #f7f2ea 0%, #eee4d2 62%, #e7d6ad 100%)' }}>
       <style>{'@keyframes stanovi-spin { to { transform: rotate(360deg) } } .stanovi-spin { animation: stanovi-spin 0.9s linear infinite } .stanovi-label { width: 92px } @media (max-width: 560px) { .stanovi-label { width: 100% } }'}</style>
       <div style={{ maxWidth: 1160, margin: '0 auto', padding: '58px 28px 100px' }}>
-        <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: 'clamp(34px, 5vw, 56px)', color: '#2a1a0a', marginBottom: 12 }}>Stanovi za izdavanje</motion.h1>
+        <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: 'clamp(34px, 5vw, 56px)', color: '#2a1a0a', marginBottom: 12 }}>{title}</motion.h1>
         <p style={{ color: '#8c7458', fontSize: 15, lineHeight: 1.6, maxWidth: 760, marginBottom: 6 }}>
-          Novi Beograd i Bežanija, Banovo brdo i centar Zemuna{criteria ? `, ${criteria.minPrice}–${criteria.maxPrice} € mesečno` : ''}. Oglasi sa 4zida, KupujemProdajem, City Expert, oglasi.rs, Halo oglasa i nekretnine.rs, provera na svakih 10 minuta.
+          {areas}{criteria ? `, ${criteria.minPrice}–${criteria.maxPrice} € mesečno` : ''}. Oglasi sa 4zida, KupujemProdajem, City Expert, oglasi.rs, Halo oglasa i nekretnine.rs, provera na svakih 10 minuta.
         </p>
         {data?.lastRunAt && <p style={{ color: '#9b7c5a', fontSize: 13, marginBottom: 6 }}>Poslednja provera {ago(data.lastRunAt, data.now)}.</p>}
         {data?.errors?.length > 0 && <p style={{ color: '#a5604f', fontSize: 13, marginBottom: 6 }}>Pri poslednjoj proveri nije radilo: {data.errors.map(e => e.split(':')[0]).join(', ')}.</p>}
@@ -215,7 +220,7 @@ export default function CptStanovi() {
             {Object.entries(ROOMS).map(([key, option]) => <Chip key={key} active={filters.rooms.includes(key)} onClick={() => toggle('rooms', key)}>{option.label}</Chip>)}
           </FilterRow>
           <FilterRow title="Deo grada">
-            {DISTRICTS.map(district => <Chip key={district} active={filters.districts.includes(district)} onClick={() => toggle('districts', district)}>{district}</Chip>)}
+            {presentDistricts.map(district => <Chip key={district} active={filters.districts.includes(district)} onClick={() => toggle('districts', district)}>{district}</Chip>)}
           </FilterRow>
           <FilterRow title="Sajt">
             {presentSources.map(source => <Chip key={source} active={filters.sources.includes(source)} onClick={() => toggle('sources', source)}>{SOURCES[source]}</Chip>)}
@@ -241,6 +246,8 @@ export default function CptStanovi() {
           </div>
         )}
 
+        {data && renderMap && renderMap({ items: visible, now: data.now, baseline })}
+
         {visible.length > 0 && <motion.div layout style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 18 }}>{visible.map(item => <ApartmentCard key={item.id} item={item} now={data.now} baseline={baseline} />)}</motion.div>}
         {data && groups.length === 0 && <div style={{ textAlign: 'center', padding: '60px 20px', color: '#9b7c5a' }}>Još nema oglasa. Prva provera se pokreće najviše 10 minuta posle objave sajta.</div>}
         {data && groups.length > 0 && visible.length === 0 && <div style={{ textAlign: 'center', padding: '60px 20px', color: '#9b7c5a' }}>Nijedan stan ne odgovara filterima.</div>}
@@ -248,4 +255,8 @@ export default function CptStanovi() {
       </div>
     </div>
   )
+}
+
+export default function CptStanovi() {
+  return <StanoviPage />
 }

@@ -1,4 +1,4 @@
-import type { Listing, Source } from "../types.js";
+import type { Criteria, Listing, Source } from "../types.js";
 import { criteria } from "../config.js";
 import { getText, labelFromRooms, parseFloor, sleep } from "../http.js";
 
@@ -72,7 +72,7 @@ function toListing(ad: KpAd): Listing {
   };
 }
 
-async function searchPage(locationId: number, page: number) {
+async function searchPage(locationId: number, page: number, criteria: Criteria) {
   const p = new URLSearchParams({ categoryId: "2850", groupId: "2851", currency: "eur", realEstateLocation: String(locationId) });
   if (criteria.maxPrice != null) p.set("priceTo", String(criteria.maxPrice));
   if (criteria.minPrice != null) p.set("priceFrom", String(criteria.minPrice));
@@ -87,11 +87,11 @@ async function searchPage(locationId: number, page: number) {
 
 export const kupujemprodajem: Source = {
   name: "kp",
-  async fetch() {
+  async fetch(c = criteria) {
     const out: Listing[] = [];
     for (const loc of Object.keys(KP_LOCATIONS).map(Number)) {
       for (let page = 1; page <= MAX_PAGES; page++) {
-        const { ads, pages } = await searchPage(loc, page);
+        const { ads, pages } = await searchPage(loc, page, c);
         out.push(...ads.map(toListing));
         if (page >= pages) break;
         await sleep(400);

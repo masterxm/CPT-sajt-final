@@ -1,7 +1,7 @@
-import type { CheckResult, Listing, Notifier, SeenEntry, Source, State, Store } from "./types.js";
+import type { CheckResult, Criteria, Listing, Notifier, SeenEntry, Source, State, Store } from "./types.js";
 import { matches } from "./filter.js";
 import { formatDuplicate, formatListing } from "./telegram.js";
-import { DISABLED_SOURCES, EMAIL_LISTING_DAYS, ERROR_ALERT_COOLDOWN_HOURS, FORGET_AFTER_DAYS, MAX_MESSAGES_PER_RUN } from "./config.js";
+import { criteria as defaultCriteria, DISABLED_SOURCES, EMAIL_LISTING_DAYS, ERROR_ALERT_COOLDOWN_HOURS, FORGET_AFTER_DAYS, MAX_MESSAGES_PER_RUN } from "./config.js";
 import { areaStems, findDuplicate } from "./dedup.js";
 import { fourzida } from "./sources/fourzida.js";
 import { kupujemprodajem } from "./sources/kupujemprodajem.js";
@@ -44,7 +44,13 @@ function entry(l: Listing, now: string, duplicateOf?: string): SeenEntry {
   return e;
 }
 
-export async function runCheck(store: Store, notifier: Notifier): Promise<CheckResult> {
+/** maxMessages = najviše poruka po pokretanju (Stanovi+ ne šalje poruke, pa nema ograničenja). */
+export async function runCheck(
+  store: Store,
+  notifier: Notifier,
+  c: Criteria = defaultCriteria,
+  maxMessages = MAX_MESSAGES_PER_RUN,
+): Promise<CheckResult> {
   const state: State = await store.load();
   const firstRun = !state.initialized;
   const errors: string[] = [];
@@ -52,7 +58,7 @@ export async function runCheck(store: Store, notifier: Notifier): Promise<CheckR
   const completeOk = new Set<string>(); // izvori koji su uspešno vratili celu ponudu
 
   // Svi sajtovi paralelno; greška na jednom ne zaustavlja ostale.
-  const results = await Promise.allSettled(sources.map((s) => s.fetch()));
+  const results = await Promise.allSettled(sources.map((s) => s.fetch(c)));
   for (const [i, r] of results.entries()) {
     const src = sources[i];
     if (r.status === "fulfilled") {
@@ -71,7 +77,7 @@ export async function runCheck(store: Store, notifier: Notifier): Promise<CheckR
   }
 
   // Isti oglas može doći dva puta (npr. na dve strane rezultata).
-  const good = [...new Map(all.filter(matches).map((l) => [key(l), l])).values()];
+  const good = [...new Map(all.filter((l) => matches(l, c)).map((l) => [key(l), l])).values()];
   const now = new Date().toISOString();
   const changed = new Set<string>();
 
@@ -137,7 +143,7 @@ export async function runCheck(store: Store, notifier: Notifier): Promise<CheckR
     return s && s.price != null && l.price != null && l.price < s.price;
   });
 
-  let budget = MAX_MESSAGES_PER_RUN;
+  let budget = maxMessages;
   let sentNew = 0;
   let sentDuplicates = 0;
   let sentDrops = 0;

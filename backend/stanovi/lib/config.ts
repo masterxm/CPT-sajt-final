@@ -1,7 +1,9 @@
+import type { Criteria } from "./types.js";
+
 /**
  * Kriterijumi pretrage. Polje sa vrednošću `null` znači "nije bitno".
  */
-export const criteria = {
+export const criteria: Criteria = {
   minPrice: 100 as number | null, // ispod ovoga su skoro uvek greške ili cena po danu
   maxPrice: 400 as number | null,
   minM2: null as number | null,
@@ -18,6 +20,19 @@ export const criteria = {
   petsAllowed: false,
   /** Reči zbog kojih se oglas preskače (traži se u naslovu i opisu, bez obzira na velika/mala slova) */
   excludeKeywords: [] as string[],
+};
+
+/**
+ * CPT Stanovi+: isti kriterijumi, ali cena do 700 € i još dva naselja. Ne šalje na Telegram, samo mapa i spisak na sajtu.
+ * (City Expert vraća ceo Beograd, pa ta naselja prepoznaje po imenu.)
+ */
+export const plusCriteria: Criteria = {
+  ...criteria,
+  maxPrice: 700,
+  extraAreas: [
+    { name: "Kanarevo brdo", fourzidaId: 375, oglasiSlug: "kanarevo-brdo-rakovica-beograd" }, // Rakovica
+    { name: "Trošarina", fourzidaId: 333, oglasiSlug: "trosarina-vozdovac-beograd" }, // Voždovac
+  ],
 };
 
 /**

@@ -1,9 +1,9 @@
-import type { Listing, Source } from "../types.js";
+import type { Criteria, Listing, Source } from "../types.js";
 import { criteria, fourzidaPlaces } from "../config.js";
 
 const API = "https://api.4zida.rs/v7/search/apartments";
 const SITE = "https://www.4zida.rs";
-const MAX_PAGES = 5;
+const MAX_PAGES = 12; // do 700 € ima ~170 oglasa (20 po strani)
 
 const HEADERS = {
   "User-Agent":
@@ -37,10 +37,11 @@ interface FourzidaAd {
   image?: { search?: Record<string, string> };
 }
 
-function buildUrl(page: number): string {
+function buildUrl(page: number, criteria: Criteria): string {
   const p = new URLSearchParams();
   p.set("for", "rent");
   for (const id of Object.keys(fourzidaPlaces.include)) p.append("placeIds[]", id);
+  for (const a of criteria.extraAreas ?? []) if (a.fourzidaId) p.append("placeIds[]", String(a.fourzidaId));
   for (const id of Object.keys(fourzidaPlaces.exclude)) p.append("excludedPlaceIds[]", id);
   if (criteria.maxPrice != null) p.set("priceTo", String(criteria.maxPrice));
   if (criteria.minPrice != null) p.set("priceFrom", String(criteria.minPrice));
@@ -68,6 +69,7 @@ function toListing(ad: FourzidaAd): Listing {
     petsAllowed: ad.petsAllowed ?? null,
     advertiser: ad.advertiserType === 1 ? "agencija" : ad.advertiserType === 4 ? "vlasnik" : null,
     location: (ad.placeTitles ?? []).join(", "),
+    address: ad.address ?? null,
     createdAt: ad.createdAt ?? null,
     imageUrl: img?.["840x0_fill_0_jpeg"] ?? img?.["420x0_fill_0_jpeg"] ?? null,
     extra: ad.detailedTitle ?? null,
@@ -76,10 +78,10 @@ function toListing(ad: FourzidaAd): Listing {
 
 export const fourzida: Source = {
   name: "4zida",
-  async fetch() {
+  async fetch(c = criteria) {
     const out: Listing[] = [];
     for (let page = 1; page <= MAX_PAGES; page++) {
-      const res = await fetch(buildUrl(page), {
+      const res = await fetch(buildUrl(page, c), {
         headers: HEADERS,
         signal: AbortSignal.timeout(6000),
       });

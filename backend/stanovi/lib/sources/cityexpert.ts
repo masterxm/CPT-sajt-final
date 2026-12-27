@@ -4,7 +4,7 @@ import { UA, labelFromRooms, parseFloor, sleep } from "../http.js";
 
 /** City Expert (agencija): JSON API pretrage. Vraća ceo Beograd, lokacija se filtrira lokalno. */
 const API = "https://cityexpert.rs/api/Search/";
-const MAX_PAGES = 4;
+const MAX_PAGES = 8;
 
 interface CeAd {
   propId: number;
@@ -44,6 +44,7 @@ function toListing(ad: CeAd): Listing {
     petsAllowed: null,
     advertiser: "agencija",
     location: [...parts.reverse(), ad.municipality, "Beograd"].join(", "),
+    address: ad.street || null,
     createdAt: ad.firstPublished ?? null,
     imageUrl: ad.coverPhoto
       ? `https://img.cityexpert.rs/properties/720x/${Math.floor(ad.propId / 1000) * 1000}/${ad.propId}/slike/${ad.coverPhoto}`
@@ -54,7 +55,7 @@ function toListing(ad: CeAd): Listing {
 
 export const cityexpert: Source = {
   name: "cityexpert",
-  async fetch() {
+  async fetch(c = criteria) {
     const out: Listing[] = [];
     for (let page = 1; page <= MAX_PAGES; page++) {
       const res = await fetch(API, {
@@ -74,8 +75,8 @@ export const cityexpert: Source = {
           heatingArray: [],
           parkingArray: [],
           petsArray: [],
-          minPrice: criteria.minPrice,
-          maxPrice: criteria.maxPrice,
+          minPrice: c.minPrice,
+          maxPrice: c.maxPrice,
           minSize: null,
           maxSize: null,
           polygonsArray: [],

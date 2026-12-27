@@ -4,7 +4,7 @@ import { getText, normalize, roomsFromLabel, sleep } from "../http.js";
 
 /** oglasi.rs: klasičan HTML, svaka kartica oglasa je <article>. */
 const BASE = "https://www.oglasi.rs";
-const MAX_PAGES = 3;
+const MAX_PAGES = 6;
 
 /** Putanje lokacija na oglasi.rs */
 export const OGLASI_SLUGS = ["novi-beograd-beograd", "zemun-beograd", "banovo-brdo-cukarica-beograd"];
@@ -70,13 +70,14 @@ function parseArticle(a: string): Listing | null {
 
 export const oglasi: Source = {
   name: "oglasi",
-  async fetch() {
+  async fetch(c = criteria) {
     const out = new Map<string, Listing>();
-    for (const slug of OGLASI_SLUGS) {
+    const slugs = [...OGLASI_SLUGS, ...(c.extraAreas ?? []).flatMap((a) => (a.oglasiSlug ? [a.oglasiSlug] : []))];
+    for (const slug of slugs) {
       for (let page = 1; page <= MAX_PAGES; page++) {
         const p = new URLSearchParams({ "pr[c]": "EUR" });
-        if (criteria.maxPrice != null) p.set("pr[e]", String(criteria.maxPrice));
-        if (criteria.minPrice != null) p.set("pr[s]", String(criteria.minPrice));
+        if (c.maxPrice != null) p.set("pr[e]", String(c.maxPrice));
+        if (c.minPrice != null) p.set("pr[s]", String(c.minPrice));
         if (page > 1) p.set("p", String(page));
         const html = await getText(`${BASE}/nekretnine/izdavanje-stanova/${slug}?${p}`);
         const arts = [...html.matchAll(/<article[\s\S]*?<\/article>/g)].map((m) => parseArticle(m[0]));
