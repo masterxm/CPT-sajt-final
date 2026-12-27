@@ -130,8 +130,8 @@ export const fourzidaPlaces = {
  */
 export const EMAIL_SOURCES = ["halooglasi", "nekretnine"];
 
-/** Najviše poruka po jednom pokretanju (ostatak ide u sledećem krugu). */
-export const MAX_MESSAGES_PER_RUN = 8;
+/** Najviše poruka po jednom pokretanju (ostatak ide u sledećem krugu, 6 sati kasnije). */
+export const MAX_MESSAGES_PER_RUN = 20;
 
 /** Koliko često najviše slati upozorenje da neki sajt ne radi. */
 export const ERROR_ALERT_COOLDOWN_HOURS = 6;

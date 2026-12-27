@@ -197,7 +197,7 @@ export function StanoviPage({ api = API, filtersKey = FILTERS_KEY, title = 'Stan
       <div style={{ maxWidth: 1160, margin: '0 auto', padding: '58px 28px 100px' }}>
         <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: 'clamp(34px, 5vw, 56px)', color: '#2a1a0a', marginBottom: 12 }}>{title}</motion.h1>
         <p style={{ color: '#8c7458', fontSize: 15, lineHeight: 1.6, maxWidth: 760, marginBottom: 6 }}>
-          {areas}{criteria ? `, ${criteria.minPrice}–${criteria.maxPrice} € mesečno` : ''}. Oglasi sa 4zida, KupujemProdajem, City Expert, oglasi.rs, Halo oglasa i nekretnine.rs, provera na svakih 10 minuta.
+          {areas}{criteria ? `, ${criteria.minPrice}–${criteria.maxPrice} € mesečno` : ''}. Oglasi sa 4zida, KupujemProdajem, City Expert, oglasi.rs, Halo oglasa i nekretnine.rs, provera na svakih 6 sati.
         </p>
         {data?.lastRunAt && <p style={{ color: '#9b7c5a', fontSize: 13, marginBottom: 6 }}>Poslednja provera {ago(data.lastRunAt, data.now)}.</p>}
         {data?.errors?.length > 0 && <p style={{ color: '#a5604f', fontSize: 13, marginBottom: 6 }}>Pri poslednjoj proveri nije radilo: {data.errors.map(e => e.split(':')[0]).join(', ')}.</p>}
@@ -249,7 +249,7 @@ export function StanoviPage({ api = API, filtersKey = FILTERS_KEY, title = 'Stan
         {data && renderMap && renderMap({ items: visible, now: data.now, baseline })}
 
         {visible.length > 0 && <motion.div layout style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 18 }}>{visible.map(item => <ApartmentCard key={item.id} item={item} now={data.now} baseline={baseline} />)}</motion.div>}
-        {data && groups.length === 0 && <div style={{ textAlign: 'center', padding: '60px 20px', color: '#9b7c5a' }}>Još nema oglasa. Prva provera se pokreće najviše 10 minuta posle objave sajta.</div>}
+        {data && groups.length === 0 && <div style={{ textAlign: 'center', padding: '60px 20px', color: '#9b7c5a' }}>Još nema oglasa. Prva provera se pokreće najviše 6 sati posle objave sajta.</div>}
         {data && groups.length > 0 && visible.length === 0 && <div style={{ textAlign: 'center', padding: '60px 20px', color: '#9b7c5a' }}>Nijedan stan ne odgovara filterima.</div>}
         {!data && !error && <div style={{ marginTop: 64, textAlign: 'center', color: '#9b7c5a' }}><LoaderCircle size={30} className="stanovi-spin" /></div>}
       </div>

@@ -1,5 +1,5 @@
 -- Run once in the Supabase SQL editor (safe to run again).
--- CPT Stanovi: apartments for rent found by backend/stanovi-check.mts every 10 minutes.
+-- CPT Stanovi: apartments for rent found by backend/stanovi-check.mts every 6 hours.
 create table if not exists apartments (
   id           text primary key,            -- "source:listing id", e.g. "4zida:65f1c0..." or "kp:123456"
   source       text,                        -- 4zida, kp, cityexpert, oglasi, halooglasi, nekretnine

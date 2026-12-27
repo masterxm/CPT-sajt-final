@@ -49,7 +49,7 @@ export const APPS = [
   {
     slug:        'cpt-stanovi',
     name:        'CPT Stanovi',
-    tagline:     'Apartments for rent, checked every 10 minutes',
+    tagline:     'Apartments for rent, checked every 6 hours',
     description: 'Collects rental listings from 4zida, KupujemProdajem, City Expert, oglasi.rs, Halo oglasi and nekretnine.rs, keeps only the chosen parts of Belgrade and sends new ones to Telegram.',
     icon:        Building2,
     color:       '#4a6a8a',
