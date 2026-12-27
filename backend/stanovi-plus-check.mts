@@ -39,7 +39,8 @@ export default async () => {
   }
 };
 
-// Na svakih 6 sati, pola sata posle CPT Stanovi, da se sajtovi ne pretražuju dvaput u istom trenutku
+// Na svakih 6 sati (00:15, 06:15, 12:15, 18:15 UTC), između dve provere CPT Stanovi (:00 i :30),
+// da se sajtovi ne pretražuju dvaput u istom trenutku
 export const config: Config = {
-  schedule: "30 */6 * * *",
+  schedule: "15 */6 * * *",
 };

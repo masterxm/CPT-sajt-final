@@ -9,6 +9,7 @@ export default function CptStanoviPlus() {
       filtersKey="cpt-stanovi-plus-filters"
       title="Stanovi za izdavanje+"
       areas="Novi Beograd i Bežanija, Banovo brdo, centar Zemuna, Kanarevo brdo i Trošarina"
+      interval="6 sati"
       renderMap={props => <PriceMap {...props} />}
     />
   )

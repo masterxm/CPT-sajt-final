@@ -3,7 +3,7 @@ import { runCheck } from "./stanovi/lib/check.js";
 import { defaultStore } from "./stanovi/lib/stores.js";
 import { TelegramNotifier } from "./stanovi/lib/telegram.js";
 
-// CPT Stanovi: na svakih 6 sati pretraži sajtove, sačuvaj oglase (Netlify Blobs, ili Supabase kad je
+// CPT Stanovi: na svakih pola sata pretraži sajtove, sačuvaj oglase (Netlify Blobs, ili Supabase kad je
 // STANOVI_STORAGE=supabase) i javi nove na Telegram.
 export default async () => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -24,6 +24,5 @@ export default async () => {
 };
 
 export const config: Config = {
-  // 00:00, 06:00, 12:00, 18:00 UTC (retko, zbog Netlify kredita)
-  schedule: "0 */6 * * *",
+  schedule: "0,30 * * * *",
 };
