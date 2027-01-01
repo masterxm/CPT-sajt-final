@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock, Building2, MapPinned } from 'lucide-react'
+import { ChefHat, Timer, Newspaper, Bike, Flame, CalendarClock, Building2, MapPinned, UtensilsCrossed } from 'lucide-react'
 
 export const APPS = [
   {
@@ -89,5 +89,16 @@ export const APPS = [
     gradient:    'linear-gradient(135deg, #3d1670, #4e8ebf)',
     badge:       'New',
     component:   lazy(() => import('./daily-schedule')),
+  },
+  {
+    slug:        'sta-da-jedem',
+    name:        'Šta da jedem?',
+    tagline:     'Spin the wheel, alone or with your group',
+    description: 'A wheel that decides what to eat and where to get it. Spin it yourself, or send a link so everyone votes and plays before the wheel picks.',
+    icon:        UtensilsCrossed,
+    color:       '#1d3fae',
+    gradient:    'linear-gradient(135deg, #132a78, #1d3fae)',
+    badge:       'New',
+    component:   lazy(() => import('./sta-da-jedem')),
   },
 ]

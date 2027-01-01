@@ -13,6 +13,8 @@
     "stanovi:typecheck": "tsc -p backend/stanovi"
   },
   "dependencies": {
+    "@fontsource/calistoga": "^6.0.1",
+    "@fontsource/figtree": "^6.0.0",
     "@netlify/blobs": "^11.1.13",
     "@netlify/functions": "^5.3.0",
     "@supabase/supabase-js": "^2.110.1",
